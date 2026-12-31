@@ -7,15 +7,15 @@ Tricky is a natural-English programming language implemented in Rust with zero e
 ### Option 1: Prebuilt Binaries (Recommended)
 Go to the [Releases](https://github.com/divineaep/tricky-lang/releases) page and download the build for your operating system:
 
-- **Linux (`x86_64`):** Download `tricky-linux-x64`
+- Linux (`x86_64`): Download `tricky-linux-x64`
   ```
   chmod +x tricky-linux-x64
   sudo mv tricky-linux-x64 /usr/local/bin/tricky
   tricky version
 
 ```
-
-* **macOS (`arm64`):** Download `tricky-macos-arm64`
+```
+* macOS (`arm64`): Download `tricky-macos-arm64`
 ```
 chmod +x tricky-macos-arm64
 sudo mv tricky-macos-arm64 /usr/local/bin/tricky
@@ -24,8 +24,8 @@ tricky version
 ```
 
 
-* **Windows (`x64`):** Download `tricky-windows-x64.exe` (or build the Inno Setup wizard from `installer/TrickySetup.iss` using `tricky.exe` in `target\release\`) and add its folder to your `PATH`, or run it directly from Command Prompt / PowerShell:
-```powershell
+* Windows (`x64`): Download `tricky-windows-x64.exe` (or build the Inno Setup wizard from `installer/TrickySetup.iss` using `tricky.exe` in `target\release\`) and add its folder to your `PATH`, or run it directly from Command Prompt / PowerShell:
+```
 .\tricky-windows-x64.exe version
 
 ```
