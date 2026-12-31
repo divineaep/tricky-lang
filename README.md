@@ -1,4 +1,3 @@
-```markdown
 <p align="center">
   <img src="assets/logo.png" alt="Tricky logo" width="128" />
 </p>
@@ -20,7 +19,7 @@
   cd tricky-lang
 
 ```
-
+```
 * **Local Installer / Scripts:** Check `installer/` in this repository for setup scripts alongside the `cargo build --release` binary.
 
 ## Why Tricky Exists
@@ -58,14 +57,7 @@ cargo build --release
 ```
 ## AI Agent Setup
 ```
-1. Install `tricky` (`v4.0.0`) and confirm `./target/release/tricky version` works.
-2. Point your coding agent at `AGENTS.md` and `SKILL.md` in this repository.
-3. Paste this starter prompt:
-
-> You are working in a Tricky (`tricky-lang` v4) project. Read `AGENTS.md` and `SKILL.md` first.
-> Validate changes with `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
-> `./target/release/tricky check src/main.trk`, and `./target/release/tricky test`.
-> Do not modify `migrations/` history; add a new numbered SQL file if schema changes are needed.
+Setup Tricky from https://github.com/divineaep/tricky-lang and read its skills (`SKILL.md` and `AGENTS.md`).
 ```
 
 ## Project Layout
