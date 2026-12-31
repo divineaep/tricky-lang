@@ -87,19 +87,45 @@ struct BotConfig {
     gateway_mode: String,
 }
 
-fn default_entry() -> String { "src/main.trk".into() }
-fn default_cache_dir() -> String { ".tricky/cache".into() }
-fn default_timeout_ms() -> u64 { 10_000 }
-fn default_max_body() -> usize { 1_048_576 }
-fn default_log_format() -> String { "json".into() }
-fn default_host() -> String { "0.0.0.0".into() }
-fn default_port() -> u16 { 8080 }
-fn default_true() -> bool { true }
-fn default_driver() -> String { "sqlite".into() }
-fn default_db_path() -> String { "data/app.db".into() }
-fn default_migrations_dir() -> String { "migrations".into() }
-fn default_token_env() -> String { "DISCORD_TOKEN".into() }
-fn default_gateway_mode() -> String { "dispatch-webhook".into() }
+fn default_entry() -> String {
+    "src/main.trk".into()
+}
+fn default_cache_dir() -> String {
+    ".tricky/cache".into()
+}
+fn default_timeout_ms() -> u64 {
+    10_000
+}
+fn default_max_body() -> usize {
+    1_048_576
+}
+fn default_log_format() -> String {
+    "json".into()
+}
+fn default_host() -> String {
+    "0.0.0.0".into()
+}
+fn default_port() -> u16 {
+    8080
+}
+fn default_true() -> bool {
+    true
+}
+fn default_driver() -> String {
+    "sqlite".into()
+}
+fn default_db_path() -> String {
+    "data/app.db".into()
+}
+fn default_migrations_dir() -> String {
+    "migrations".into()
+}
+fn default_token_env() -> String {
+    "DISCORD_TOKEN".into()
+}
+fn default_gateway_mode() -> String {
+    "dispatch-webhook".into()
+}
 
 impl Default for RuntimeConfig {
     fn default() -> Self {
@@ -145,15 +171,47 @@ struct Diagnostic {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 enum Stmt {
-    Set { name: String, expr: String, line: usize },
-    Say { expr: String, line: usize },
-    Skill { name: String, line: usize },
-    Route { method: String, path: String, line: usize },
-    ServeWeb { port: u16, title: String, line: usize },
-    BotCommand { name: String, line: usize },
-    StartBot { token_env: String, line: usize },
-    DbExec { sql: String, params: Vec<String>, line: usize },
-    ExportBridge { target: String, out_dir: String, line: usize },
+    Set {
+        name: String,
+        expr: String,
+        line: usize,
+    },
+    Say {
+        expr: String,
+        line: usize,
+    },
+    Skill {
+        name: String,
+        line: usize,
+    },
+    Route {
+        method: String,
+        path: String,
+        line: usize,
+    },
+    ServeWeb {
+        port: u16,
+        title: String,
+        line: usize,
+    },
+    BotCommand {
+        name: String,
+        line: usize,
+    },
+    StartBot {
+        token_env: String,
+        line: usize,
+    },
+    DbExec {
+        sql: String,
+        params: Vec<String>,
+        line: usize,
+    },
+    ExportBridge {
+        target: String,
+        out_dir: String,
+        line: usize,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -204,16 +262,27 @@ async fn main() -> Result<()> {
 
     match cmd {
         "version" => {
-            println!("tricky {} (production rust runtime)", manifest.package.version);
+            println!(
+                "tricky {} (production rust runtime)",
+                manifest.package.version
+            );
         }
         "check" => {
-            let file = args.get(2).cloned().unwrap_or_else(|| manifest.package.entry.clone());
+            let file = args
+                .get(2)
+                .cloned()
+                .unwrap_or_else(|| manifest.package.entry.clone());
             let (prog, diags) = compile_file(&file, &manifest)?;
             print_diagnostics(&diags);
             if diags.iter().any(|d| d.severity == "error") {
                 bail!("check failed with errors");
             }
-            println!("OK {} ({} statements, hash={})", file, prog.statements.len(), &prog.hash[..12]);
+            println!(
+                "OK {} ({} statements, hash={})",
+                file,
+                prog.statements.len(),
+                &prog.hash[..12]
+            );
         }
         "migrate" => {
             ensure_cap(manifest.capabilities.allow_db, "database migrations")?;
@@ -221,14 +290,19 @@ async fn main() -> Result<()> {
             println!("Migrations applied to {}", manifest.database.path);
         }
         "test" => {
-            let dir = args.get(2).map(PathBuf::from).unwrap_or_else(|| PathBuf::from("tests"));
+            let dir = args
+                .get(2)
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("tests"));
             run_tests(&dir, &manifest)?;
         }
         "start" | "run" => {
             let file = if cmd == "start" {
                 manifest.package.entry.clone()
             } else {
-                args.get(2).cloned().unwrap_or_else(|| manifest.package.entry.clone())
+                args.get(2)
+                    .cloned()
+                    .unwrap_or_else(|| manifest.package.entry.clone())
             };
             let (prog, diags) = compile_file(&file, &manifest)?;
             print_diagnostics(&diags);
@@ -321,18 +395,29 @@ fn parse_trk(source: &str) -> (Vec<Stmt>, Vec<Diagnostic>) {
         }
         if let Some(rest) = s.strip_prefix("set ") {
             if let Some((name, expr)) = rest.split_once(" to ") {
-                stmts.push(Stmt::Set { name: name.trim().into(), expr: unquote(expr), line });
+                stmts.push(Stmt::Set {
+                    name: name.trim().into(),
+                    expr: unquote(expr),
+                    line,
+                });
                 continue;
             }
         }
         if let Some(rest) = s.strip_prefix("say ") {
-            stmts.push(Stmt::Say { expr: unquote(rest), line });
+            stmts.push(Stmt::Say {
+                expr: unquote(rest),
+                line,
+            });
             continue;
         }
         if let Some(rest) = s.strip_prefix("when web ") {
             let trimmed = rest.trim_end_matches(':').trim();
             if let Some((method, path)) = trimmed.split_once(' ') {
-                stmts.push(Stmt::Route { method: method.trim().to_uppercase(), path: path.trim().into(), line });
+                stmts.push(Stmt::Route {
+                    method: method.trim().to_uppercase(),
+                    path: path.trim().into(),
+                    line,
+                });
                 continue;
             }
         }
@@ -340,7 +425,11 @@ fn parse_trk(source: &str) -> (Vec<Stmt>, Vec<Diagnostic>) {
             if let Some((port_s, title_part)) = rest.split_once(" title ") {
                 match port_s.trim().parse::<u16>() {
                     Ok(port) => {
-                        stmts.push(Stmt::ServeWeb { port, title: unquote(title_part), line });
+                        stmts.push(Stmt::ServeWeb {
+                            port,
+                            title: unquote(title_part),
+                            line,
+                        });
                         continue;
                     }
                     Err(_) => {
@@ -356,30 +445,52 @@ fn parse_trk(source: &str) -> (Vec<Stmt>, Vec<Diagnostic>) {
             }
         }
         if let Some(rest) = s.strip_prefix("when bot command ") {
-            stmts.push(Stmt::BotCommand { name: rest.trim_end_matches(':').trim().into(), line });
+            stmts.push(Stmt::BotCommand {
+                name: rest.trim_end_matches(':').trim().into(),
+                line,
+            });
             continue;
         }
         if let Some(rest) = s.strip_prefix("start discord bot with env ") {
-            stmts.push(Stmt::StartBot { token_env: unquote(rest), line });
+            stmts.push(Stmt::StartBot {
+                token_env: unquote(rest),
+                line,
+            });
             continue;
         }
         if let Some(rest) = s.strip_prefix("exec sql ") {
             if let Some((sql_part, params_part)) = rest.split_once(" with ") {
-                let params: Vec<String> = serde_json::from_str(params_part.trim()).unwrap_or_default();
-                stmts.push(Stmt::DbExec { sql: unquote(sql_part), params, line });
+                let params: Vec<String> =
+                    serde_json::from_str(params_part.trim()).unwrap_or_default();
+                stmts.push(Stmt::DbExec {
+                    sql: unquote(sql_part),
+                    params,
+                    line,
+                });
             } else {
-                stmts.push(Stmt::DbExec { sql: unquote(rest), params: Vec::new(), line });
+                stmts.push(Stmt::DbExec {
+                    sql: unquote(rest),
+                    params: Vec::new(),
+                    line,
+                });
             }
             continue;
         }
         if let Some(rest) = s.strip_prefix("export mobile bridge ") {
             if let Some((target, out)) = rest.split_once(" to ") {
-                stmts.push(Stmt::ExportBridge { target: unquote(target), out_dir: unquote(out), line });
+                stmts.push(Stmt::ExportBridge {
+                    target: unquote(target),
+                    out_dir: unquote(out),
+                    line,
+                });
                 continue;
             }
         }
         if let Some(rest) = s.strip_prefix("skill ") {
-            stmts.push(Stmt::Skill { name: rest.trim_end_matches(':').trim().into(), line });
+            stmts.push(Stmt::Skill {
+                name: rest.trim_end_matches(':').trim().into(),
+                line,
+            });
             continue;
         }
         diags.push(Diagnostic {
@@ -420,7 +531,9 @@ fn open_db(manifest: &Manifest) -> Result<Connection> {
         fs::create_dir_all(parent)?;
     }
     let conn = Connection::open(&db_path)?;
-    conn.execute_batch("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;")?;
+    conn.execute_batch(
+        "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;",
+    )?;
     Ok(conn)
 }
 
@@ -444,7 +557,11 @@ fn run_migrations(manifest: &Manifest) -> Result<()> {
     for file in files {
         let name = file.file_name().unwrap().to_string_lossy().to_string();
         let already: Option<String> = conn
-            .query_row("SELECT id FROM _tricky_migrations WHERE id = ?1", [&name], |r| r.get(0))
+            .query_row(
+                "SELECT id FROM _tricky_migrations WHERE id = ?1",
+                [&name],
+                |r| r.get(0),
+            )
             .optional()?;
         if already.is_some() {
             continue;
@@ -492,8 +609,12 @@ async fn execute_program(prog: CompiledProgram, manifest: Manifest) -> Result<()
 
     for stmt in &prog.statements {
         match stmt {
-            Stmt::Set { name, expr, .. } => { vars.insert(name.clone(), expr.clone()); }
-            Stmt::Say { expr, .. } => { info!(output = %expr, "say"); }
+            Stmt::Set { name, expr, .. } => {
+                vars.insert(name.clone(), expr.clone());
+            }
+            Stmt::Say { expr, .. } => {
+                info!(output = %expr, "say");
+            }
             Stmt::DbExec { sql, params, .. } => {
                 let conn = open_db(&manifest)?;
                 let mut q = conn.prepare(sql)?;
@@ -503,8 +624,12 @@ async fn execute_program(prog: CompiledProgram, manifest: Manifest) -> Result<()
                 web_port = Some(*port);
                 web_title = title.clone();
             }
-            Stmt::StartBot { token_env, .. } => { bot_env_key = Some(token_env.clone()); }
-            Stmt::ExportBridge { target, out_dir, .. } => {
+            Stmt::StartBot { token_env, .. } => {
+                bot_env_key = Some(token_env.clone());
+            }
+            Stmt::ExportBridge {
+                target, out_dir, ..
+            } => {
                 ensure_cap(manifest.capabilities.allow_fs, "bridge export")?;
                 fs::create_dir_all(out_dir)?;
                 let header = format!(
@@ -570,17 +695,25 @@ async fn readyz(State(state): State<AppState>) -> axum::response::Response {
         Ok(_) => (StatusCode::OK, Json(serde_json::json!({ "ready": true }))).into_response(),
         Err(e) => (
             StatusCode::SERVICE_UNAVAILABLE,
-            Json(ApiError { ok: false, error: e.to_string() }),
+            Json(ApiError {
+                ok: false,
+                error: e.to_string(),
+            }),
         )
             .into_response(),
     }
 }
 
 async fn meta(State(state): State<AppState>) -> impl IntoResponse {
-    let commands: Vec<&str> = state.program.statements.iter().filter_map(|s| match s {
-        Stmt::BotCommand { name, .. } => Some(name.as_str()),
-        _ => None,
-    }).collect();
+    let commands: Vec<&str> = state
+        .program
+        .statements
+        .iter()
+        .filter_map(|s| match s {
+            Stmt::BotCommand { name, .. } => Some(name.as_str()),
+            _ => None,
+        })
+        .collect();
     Json(serde_json::json!({
         "package": state.manifest.package.name,
         "version": state.manifest.package.version,
@@ -594,12 +727,29 @@ async fn dispatch_bot_command(
     headers: HeaderMap,
     Json(req): Json<CommandInvokeRequest>,
 ) -> impl IntoResponse {
-    let req_id = headers.get("x-request-id").and_then(|v| v.to_str().ok()).unwrap_or("local");
-    let exists = state.program.statements.iter().any(|s| matches!(s, Stmt::BotCommand { name, .. } if name == &req.command));
+    let req_id = headers
+        .get("x-request-id")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("local");
+    let exists = state
+        .program
+        .statements
+        .iter()
+        .any(|s| matches!(s, Stmt::BotCommand { name, .. } if name == &req.command));
     if !exists {
-        return (StatusCode::NOT_FOUND, Json(serde_json::json!({ "ok": false, "request_id": req_id, "error": "unknown command" })));
+        return (
+            StatusCode::NOT_FOUND,
+            Json(
+                serde_json::json!({ "ok": false, "request_id": req_id, "error": "unknown command" }),
+            ),
+        );
     }
-    (StatusCode::OK, Json(serde_json::json!({ "ok": true, "request_id": req_id, "command": req.command, "args": req.args.unwrap_or_default() })))
+    (
+        StatusCode::OK,
+        Json(
+            serde_json::json!({ "ok": true, "request_id": req_id, "command": req.command, "args": req.args.unwrap_or_default() }),
+        ),
+    )
 }
 
 async fn list_notes(State(state): State<AppState>) -> impl IntoResponse {
@@ -613,21 +763,37 @@ async fn list_notes(State(state): State<AppState>) -> impl IntoResponse {
             Ok(row)
         })?;
         let mut out = Vec::new();
-        for row in rows { out.push(row?); }
+        for row in rows {
+            out.push(row?);
+        }
         Ok(out)
     })();
     match res {
-        Ok(notes) => (StatusCode::OK, Json(serde_json::json!({ "ok": true, "notes": notes }))),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "ok": false, "error": e.to_string() }))),
+        Ok(notes) => (
+            StatusCode::OK,
+            Json(serde_json::json!({ "ok": true, "notes": notes })),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
+        ),
     }
 }
 
 #[derive(Deserialize)]
-struct CreateNoteBody { body: String }
+struct CreateNoteBody {
+    body: String,
+}
 
-async fn create_note(State(state): State<AppState>, Json(payload): Json<CreateNoteBody>) -> impl IntoResponse {
+async fn create_note(
+    State(state): State<AppState>,
+    Json(payload): Json<CreateNoteBody>,
+) -> impl IntoResponse {
     if payload.body.trim().is_empty() {
-        return (StatusCode::BAD_REQUEST, Json(serde_json::json!({ "ok": false, "error": "body cannot be empty" })));
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "ok": false, "error": "body cannot be empty" })),
+        );
     }
     let res: Result<i64> = (|| {
         let conn = open_db(&state.manifest)?;
@@ -635,21 +801,40 @@ async fn create_note(State(state): State<AppState>, Json(payload): Json<CreateNo
         Ok(conn.last_insert_rowid())
     })();
     match res {
-        Ok(id) => (StatusCode::CREATED, Json(serde_json::json!({ "ok": true, "id": id }))),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "ok": false, "error": e.to_string() }))),
+        Ok(id) => (
+            StatusCode::CREATED,
+            Json(serde_json::json!({ "ok": true, "id": id })),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
+        ),
     }
 }
 
-async fn proxy_placeholder(State(state): State<AppState>, Path(_path): Path<String>) -> impl IntoResponse {
+async fn proxy_placeholder(
+    State(state): State<AppState>,
+    Path(_path): Path<String>,
+) -> impl IntoResponse {
     if !state.manifest.capabilities.allow_net {
-        return (StatusCode::FORBIDDEN, Json(serde_json::json!({ "ok": false, "error": "network disabled by sandbox" })));
+        return (
+            StatusCode::FORBIDDEN,
+            Json(serde_json::json!({ "ok": false, "error": "network disabled by sandbox" })),
+        );
     }
     let _ = &state.http_client;
-    (StatusCode::NOT_IMPLEMENTED, Json(serde_json::json!({ "ok": false, "error": "configure upstream allowlist in tricky.toml" })))
+    (
+        StatusCode::NOT_IMPLEMENTED,
+        Json(
+            serde_json::json!({ "ok": false, "error": "configure upstream allowlist in tricky.toml" }),
+        ),
+    )
 }
 
 async fn shutdown_signal() {
-    let ctrl_c = async { let _ = signal::ctrl_c().await; };
+    let ctrl_c = async {
+        let _ = signal::ctrl_c().await;
+    };
     #[cfg(unix)]
     let terminate = async {
         if let Ok(mut sig) = signal::unix::signal(signal::unix::SignalKind::terminate()) {
