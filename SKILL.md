@@ -11,7 +11,7 @@ metadata:
 # Tricky (`tricky-lang`)
 
 ## Overview
-Use this skill whenever a task involves writing, reviewing, debugging, checking, or running `.trk` scripts, or bootstrapping the **Tricky** Rust runtime from `https://github.com/divineaep/tricky-lang`. Tricky pairs readable English-like syntax with an async Rust host layer (`tokio`, `axum`, `rusqlite`, `reqwest`, `serde_json`).
+Use this skill whenever a task involves writing, reviewing, debugging, checking, or running `.trk` scripts, or bootstrapping the **Tricky** Rust runtime from `https://github.com/divineaep/tricky-lang`. Tricky pairs readable English-like syntax with an async Rust host layer (`tokio`, `axum`, `rusqlite`, `reqwest`, `serde_json`) .
 
 ## Installation & Verification (Source-First)
 Always prefer building from source via CLI rather than assuming prebuilt release binaries are attached:
