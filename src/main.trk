@@ -1,0 +1,12 @@
+# Tricky v4 Production Entrypoint
+set app_name to "Tricky Production Runtime"
+say app_name
+
+when bot command ping:
+  say "pong"
+
+when bot command status:
+  say "healthy"
+
+start discord bot with env "DISCORD_TOKEN"
+serve web on port 8080 title "Tricky Production API"

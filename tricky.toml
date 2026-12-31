@@ -1,0 +1,27 @@
+[package]
+name = "tricky-app"
+version = "4.0.0"
+entry = "src/main.trk"
+
+[runtime]
+cache_dir = ".tricky/cache"
+request_timeout_ms = 10000
+max_body_bytes = 1048576
+log_format = "json"
+host = "0.0.0.0"
+port = 8080
+
+[capabilities]
+allow_net = true
+allow_fs = true
+allow_db = true
+allow_env = true
+
+[database]
+driver = "sqlite"
+path = "data/app.db"
+migrations_dir = "migrations"
+
+[bot]
+token_env = "DISCORD_TOKEN"
+gateway_mode = "dispatch-webhook"

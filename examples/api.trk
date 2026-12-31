@@ -1,0 +1,3 @@
+set service_name to "Tricky API"
+say service_name
+serve web on port 8080 title "Tricky API Server"

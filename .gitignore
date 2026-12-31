@@ -1,1 +1,4 @@
 /target
+/.tricky
+/data/*.db*
+.env

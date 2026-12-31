@@ -1,0 +1,4 @@
+set test_env to "smoke"
+say test_env
+when bot command ping:
+  say "pong"

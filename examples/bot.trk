@@ -1,0 +1,7 @@
+set bot_name to "Tricky Bot"
+say bot_name
+
+when bot command ping:
+  say "pong"
+
+start discord bot with env "DISCORD_TOKEN"
