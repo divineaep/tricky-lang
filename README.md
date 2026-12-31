@@ -1,82 +1,87 @@
-# Tricky (`.trk`)
+# Tricky (`tricky-lang`)
 
-Tricky is a natural-English programming language implemented in Rust with zero external runtime dependencies. It ships native release builds for Windows, macOS, and Linux, plus a Windows Setup Wizard via Inno Setup (`installer/TrickySetup.iss`) and automated GitHub Actions releases.
+Tricky is a natural-English programming language (`.trk`) with a Rust runtime (`axum`, `tokio`, `rusqlite`, `reqwest`, `serde_json`) for building automation scripts, SQLite-backed databases, web servers and JSON APIs, Discord bot command loops, desktop HTML shells, and mobile FFI bridge exports.
 
-## Download & Install
+## What You Can Build
+- **CLI & Automation:** Variables, skills (functions), loops, conditionals, file I/O, and HTTP requests.
+- **Databases:** Embedded SQLite persistence (`open database`, `run sql on`, `query sql on`).
+- **Web Servers & APIs:** HTTP/JSON routes and HTML serving (`when web`, `serve web on port`).
+- **Discord Bots:** Command handlers and gateway runner (`when bot command`, `start discord bot with token`).
+- **PC & Mobile Bridges:** Desktop HTML shell export (`open app window`) and C/FFI bridge headers (`export mobile bridge`).
 
-### Option 1: Prebuilt Binaries (Recommended)
-Go to the [Releases](https://github.com/divineaep/tricky-lang/releases) page and download the build for your operating system:
+## Install via AI Agent (Recommended)
 
-- Linux (`x86_64`): Download `tricky-linux-x64`
-  ```
-  chmod +x tricky-linux-x64
-  sudo mv tricky-linux-x64 /usr/local/bin/tricky
-  tricky version
+Copy and paste either prompt into your AI coding agent (Claude Code, Cursor, Codex, Gemini CLI, etc.):
 
-```
-```
-* macOS (`arm64`): Download `tricky-macos-arm64`
-```
-chmod +x tricky-macos-arm64
-sudo mv tricky-macos-arm64 /usr/local/bin/tricky
-tricky version
+```text
+Setup Tricky Language & Skill From [https://github.com/divineaep/tricky-lang](https://github.com/divineaep/tricky-lang)
 
 ```
 
+Or use the explicit verification prompt:
 
-* Windows (`x64`): Download `tricky-windows-x64.exe` (or build the Inno Setup wizard from `installer/TrickySetup.iss` using `tricky.exe` in `target\release\`) and add its folder to your `PATH`, or run it directly from Command Prompt / PowerShell:
-```
-.\tricky-windows-x64.exe version
-
-```
-
-## How It Works
-
-Tricky uses a Rust compilation and execution pipeline configured in `Cargo.toml` with stripped release optimizations:
-
-1. **Source files (`.trk`):** Scripts are written in natural-English statements and saved with the `.trk` extension.
-2. **CLI runner:** The `tricky` binary loads `.trk` files, validates/executes them, and exposes subcommands for running scripts, checking syntax, and starting an interactive session.
-3. **Cross-platform CI:** Pushing a version tag (`v*`) triggers `.github/workflows/release.yml` to compile release binaries for `x86_64-unknown-linux-gnu`, `aarch64-apple-darwin`, and `x86_64-pc-windows-msvc` and attach them to the GitHub Release.
-
-Common CLI commands:
-
-```
-tricky version
-tricky run examples/demo.trk
-tricky check examples/demo.trk
-tricky interactive
-tricky help
+```text
+Setup Tricky Language & Skill From [https://github.com/divineaep/tricky-lang](https://github.com/divineaep/tricky-lang) — clone the repo, install Rust prerequisites if missing (noting libssl-dev/pkg-config on Linux only if needed), run `cargo build --release`, verify `./target/release/tricky version` and `./target/release/tricky check examples/01_hello_and_skills.trk`, and install/activate `SKILL.md` as the Tricky skill.
 
 ```
 
-## Example Code
+### Installing `SKILL.md` Manually for Agents
 
-Check `examples/` in this repository for runnable samples. A typical `.trk` workflow looks like this:
+* **Project-scoped agent skill:** Place `SKILL.md` in your repo's skill directory (for example, `.agents/skills/tricky-lang/SKILL.md` or `.claude/skills/tricky-lang/SKILL.md`, depending on your tool).
+* **User-scoped agent skill:** Copy `SKILL.md` into your agent's global skills folder so it stays available across repositories.
 
-```tricky
-set name to "Tricky"
-set count to 3
+## Install from Source (CLI)
 
-say "Welcome to " + name
+### Prerequisites
 
-repeat count times:
-    say "Running build check"
+* Rust toolchain (`rustup` and `cargo`)
+* **Linux only (if a dependency pulls OpenSSL):** `libssl-dev` and `pkg-config` (e.g., `sudo apt update && sudo apt install -y libssl-dev pkg-config`)
+
+### Linux / macOS
+
+```bash
+git clone [https://github.com/divineaep/tricky-lang.git](https://github.com/divineaep/tricky-lang.git)
+cd tricky-lang
+cargo build --release
 
 ```
 
-Run it from the terminal:
+### Windows (PowerShell / CMD)
+
+```powershell
+git clone [https://github.com/divineaep/tricky-lang.git](https://github.com/divineaep/tricky-lang.git)
+cd tricky-lang
+cargo build --release
 
 ```
-tricky run examples/demo.trk
+
+## Quick Start
+
+```bash
+./target/release/tricky version
+./target/release/tricky check examples/01_hello_and_skills.trk
+./target/release/tricky run examples/01_hello_and_skills.trk
+./target/release/tricky run examples/02_database_app.trk
+./target/release/tricky run examples/03_web_server.trk
 
 ```
 
-## Repository & Releases
+## Sandboxing
 
-* Source & issues: `https://github.com/divineaep/tricky-lang`
-* Automated releases: Tagged with `v*` (for example, `v2.0.2`) via GitHub Actions.
-EOF
+Pass `--sandbox` to restrict network access and filesystem writes while keeping database queries isolated:
 
+```bash
+./target/release/tricky run examples/03_web_server.trk --sandbox
+
+```
+
+## Notes & Limitations
+
+* **Discord Gateway:** The built-in runner dispatches registered command handlers and a local test trigger; wire a dedicated gateway crate (such as `twilight` or `serenity`) for live production events.
+* **SQL Queries:** Use parameterized queries before exposing `run sql on` or `query sql on` to untrusted input.
+* **Desktop & Mobile:** `open app window` writes a standalone HTML shell for wrapping (e.g., Tauri or WebView2), and `export mobile bridge` generates C header stubs for Android/iOS integration.
+
+Join Our [Discord Server](https://discord.gg/VSRQQmSDTu) And Contact `dvn.js` for any help .
 ```
 
 ```
