@@ -1,0 +1,38 @@
+name: Build & Release Tricky (Windows, macOS, Linux)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: tricky.exe
+            asset: tricky-windows-x64.exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bin: tricky
+            asset: tricky-macos-arm64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            bin: tricky
+            asset: tricky-linux-x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --release --target ${{ matrix.target }}
+      - name: Rename binary
+        shell: bash
+        run: cp target/${{ matrix.target }}/release/${{ matrix.bin }} ${{ matrix.asset }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.asset }}

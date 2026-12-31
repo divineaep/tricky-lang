@@ -1,0 +1,25 @@
+text name is "Divine"
+number age is 17
+
+display "Welcome to Tricky v2.0 (Rust Native)!"
+age updated now it is 18
+
+if age is greater than 17 and name is equal to "Divine"
+    display "You are an adult, " + name
+otherwise
+    display "You are still young"
+end
+
+number total is add 10 and 20
+display "The total is " + total
+
+repeat 3 times
+    display "Running at native Rust speed!"
+end
+
+create function add numbers first and second
+    give back add first and second
+end
+
+number result is run add numbers with 5 and 7
+display "5 + 7 = " + result
